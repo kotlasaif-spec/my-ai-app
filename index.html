@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI Master Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: #000; margin: 0; height: 100vh; display: flex; justify-content: center; }
+        .app { width: 100%; max-width: 500px; background: #fff; display: flex; flex-direction: column; height: 100vh; }
+        .header { padding: 15px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .header b { color: #007aff; font-size: 1.2rem; }
+        #chat { flex: 1; padding: 15px; overflow-y: auto; background: #f9f9fb; display: flex; flex-direction: column; gap: 12px; }
+        .msg { max-width: 80%; padding: 12px; border-radius: 15px; line-height: 1.6; font-size: 0.95rem; }
+        .u { background: #007aff; color: white; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .a { background: #f1f1f4; color: #000; align-self: flex-end; border-bottom-right-radius: 2px; white-space: pre-wrap; }
+        .footer { padding: 15px; background: #fff; border-top: 1px solid #eee; }
+        .input-row { display: flex; align-items: center; gap: 10px; }
+        .plus { background: #007aff; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; cursor: pointer; }
+        .bar { flex: 1; background: #f2f2f7; border-radius: 25px; display: flex; align-items: center; padding: 0 15px; border: 1px solid #ddd; }
+        input { flex: 1; background: transparent; border: none; outline: none; padding: 10px; font-size: 1rem; }
+        .send { color: #007aff; font-size: 1.3rem; cursor: pointer; }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="header"><i class="fa-solid fa-bars"></i><b>مساعدي الذكي Pro</b><i class="fa-solid fa-trash" onclick="location.reload()"></i></div>
+    <div id="chat"></div>
+    <div class="footer">
+        <div class="input-row">
+            <div class="plus"><i class="fa-solid fa-plus"></i></div>
+            <div class="bar">
+                <input type="text" id="in" placeholder="اسألني أي شيء...">
+                <i class="fa-solid fa-paper-plane send" onclick="run()"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ذاكرة "المخ" لإصلاح مشكلة الردود
+    const brain = {
+        "عامل ايه": "أنا بخير جداً يا صاحبي، ومتحمس إننا بنعمل تطبيقنا الأول مع بعض! أنت إيه الأخبار؟",
+        "ازيك": "أهلاً بك! أنا مساعدك الذكي، جاهز للإجابة على أي سؤال.",
+        "html": "كود HTML هو أساس الويب. مثال لكود بسيط:\n<html>\n <body>\n  <h1>أهلاً بك</h1>\n </body>\n</html>",
+        "مكرونه": "المكرونة بالتونة سهلة جداً: اسلق المكرونة، صفي التونة من الزيت، شوح بصلة صغيرة مع صلصة طماطم، واخلطهم ببعض!",
+        "الرز": "الرز محصول استراتيجي مهم جداً، وطبخه بيحتاج كوب مياه لكل كوب رز عشان يطلع مفلفل وجاهز."
+    };
+
+    function add(r, t) {
+        const d = document.createElement("div");
+        d.className = `msg ${r}`;
+        d.innerText = t;
+        document.getElementById("chat").appendChild(d);
+        document.getElementById("chat").scrollTop = document.getElementById("chat").scrollHeight;
+    }
+
+    add('a', 'تم تفعيل الذاكرة بنجاح! اسألني عن أي شيء الآن.');
+
+    async function run() {
+        const i = document.getElementById("in");
+        const q = i.value.trim();
+        if(!q) return;
+        add('u', q);
+        i.value = "";
+
+        // البحث في الذاكرة أولاً
+        let keyFound = Object.keys(brain).find(k => q.toLowerCase().includes(k));
+        if(keyFound) {
+            setTimeout(() => add('a', brain[keyFound]), 400);
+        } else {
+            // البحث العالمي لو لم يجد في الذاكرة
+            try {
+                const r = await fetch(`https://ar.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q)}`);
+                const d = await r.json();
+                add('a', d.extract || "الموضوع ده محتاج بحث أعمق، قولي تفاصيل أكتر؟");
+            } catch(e) { add('a', "تأكد من اتصالك بالإنترنت يا بطل."); }
+        }
+    }
+</script>
+</body>
+</html>
